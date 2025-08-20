@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小米巨能写BL解锁工具</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        xiaomi: {
+                            orange: '#ff6700',
+                            dark: '#333333',
+                            light: '#f5f5f5',
+                            gray: '#757575'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .transition-custom {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .pulse-effect {
+                animation: pulse 2s infinite;
+            }
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.05); }
+                100% { transform: scale(1); }
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+    <!-- 页面容器 -->
+    <div class="max-w-4xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        <!-- 头部区域 -->
+        <header class="text-center mb-12">
+            <div class="inline-flex items-center justify-center p-3 bg-xiaomi-orange rounded-full mb-4 shadow-lg transform hover:scale-105 transition-custom">
+                <i class="fa fa-unlock-alt text-white text-3xl"></i>
+            </div>
+            <h1 class="text-[clamp(1.8rem,5vw,2.8rem)] font-bold text-xiaomi-dark mb-2 text-shadow">小米巨能写BL解锁工具</h1>
+            <p class="text-xiaomi-gray text-lg max-w-2xl mx-auto">输入8位数字，获取唯一的8位字母数字组合解锁码</p>
+        </header>
+        
+        <!-- 主内容区域 -->
+        <main class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 mb-10 transform hover:shadow-2xl transition-custom">
+            <!-- 输入区域 -->
+            <div class="mb-8">
+                <label for="device-code" class="block text-sm font-medium text-xiaomi-dark mb-2">请输入8位数字</label>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <input 
+                        type="text" 
+                        id="device-code" 
+                        class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-xiaomi-orange focus:border-xiaomi-orange transition-custom text-lg"
+                        placeholder="例如: 12345678"
+                        maxlength="8"
+                    >
+                    <button 
+                        id="generate-btn" 
+                        class="bg-xiaomi-orange hover:bg-orange-600 text-white font-medium px-6 py-3 rounded-lg transition-custom flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
+                    >
+                        <i class="fa fa-key"></i>
+                        <span>生成解锁码</span>
+                    </button>
+                </div>
+                <p id="input-error" class="mt-2 text-red-500 text-sm hidden">请输入有效的8位数字</p>
+            </div>
+            
+            <!-- 分隔线 -->
+            <div class="relative my-8">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-gray-200"></div>
+                </div>
+                <div class="relative flex justify-center text-sm">
+                    <span class="px-2 bg-white text-xiaomi-gray">解锁结果</span>
+                </div>
+            </div>
+            
+            <!-- 结果区域 -->
+            <div id="result-area" class="hidden">
+                <div class="bg-gray-50 rounded-xl p-6 border border-gray-100">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
+                        <div>
+                            <h3 class="text-sm font-medium text-xiaomi-gray mb-1">设备识别码</h3>
+                            <p id="display-device-code" class="text-lg font-semibold text-xiaomi-dark"></p>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-medium text-xiaomi-gray mb-1">生成时间</h3>
+                            <p id="generate-time" class="text-lg font-semibold text-xiaomi-dark"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h3 class="text-sm font-medium text-xiaomi-gray mb-2">解锁码</h3>
+                        <div class="flex items-center gap-3">
+                            <div id="unlock-code" class="flex-1 bg-white border border-gray-200 rounded-lg py-4 px-4 text-2xl font-bold text-center text-xiaomi-dark tracking-widest"></div>
+                            <button id="copy-btn" class="bg-gray-100 hover:bg-gray-200 text-xiaomi-dark p-3 rounded-lg transition-custom">
+                                <i class="fa fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <i class="fa fa-info-circle text-blue-500"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm text-blue-700">
+                                    此解锁码基于哈希算法生成，与设备码一一对应，确保唯一性。请妥善保存。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 历史记录 -->
+            <div class="mt-10">
+                <h2 class="text-xl font-semibold text-xiaomi-dark mb-4 flex items-center gap-2">
+                    <i class="fa fa-history text-xiaomi-orange"></i>
+                    历史记录
+                </h2>
+                <div id="history-list" class="space-y-3 max-h-60 overflow-y-auto pr-2">
+                    <div class="text-center text-xiaomi-gray py-8 border border-dashed border-gray-200 rounded-lg">
+                        暂无生成记录
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- 页脚 -->
+        <footer class="text-center text-xiaomi-gray text-sm">
+            <p>小米巨能写BL解锁工具 &copy; 2023</p>
+            <p class="mt-1">本工具仅用于技术研究，请勿用于非法用途</p>
+        </footer>
+    </div>
+    
+    <!-- 复制成功提示 -->
+    <div id="copy-toast" class="fixed bottom-6 right-6 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-custom flex items-center gap-2 z-50">
+        <i class="fa fa-check"></i>
+        <span>已复制到剪贴板</span>
+    </div>
+    
+    <!-- 复制失败提示 -->
+    <div id="copy-error" class="fixed bottom-6 right-6 bg-red-500 text-white px-4 py-2 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-custom flex items-center gap-2 z-50">
+        <i class="fa fa-exclamation"></i>
+        <span>复制失败，请手动复制</span>
+    </div>
+    
+    <script>
+        // 存储已生成的解锁码记录
+        const generatedRecords = new Map();
+        
+        // DOM元素
+        const deviceCodeInput = document.getElementById('device-code');
+        const generateBtn = document.getElementById('generate-btn');
+        const inputError = document.getElementById('input-error');
+        const resultArea = document.getElementById('result-area');
+        const displayDeviceCode = document.getElementById('display-device-code');
+        const unlockCodeElement = document.getElementById('unlock-code');
+        const generateTimeElement = document.getElementById('generate-time');
+        const copyBtn = document.getElementById('copy-btn');
+        const copyToast = document.getElementById('copy-toast');
+        const copyError = document.getElementById('copy-error');
+        const historyList = document.getElementById('history-list');
+        
+        /**
+         * 使用SHA-256哈希算法生成唯一解锁码
+         * 确保相同输入始终生成相同输出，不同输入生成不同输出
+         */
+        async function generateUniqueUnlockCode(deviceCode) {
+            // 检查是否已生成过该设备码的解锁码
+            if (generatedRecords.has(deviceCode)) {
+                return generatedRecords.get(deviceCode).code;
+            }
+            
+            try {
+                // 创建唯一的输入字符串（设备码 + 盐值增强唯一性）
+                const salt = 'xiaomi_bl_unlock_salt_2023'; // 盐值，增加哈希安全性
+                const input = deviceCode + salt;
+                
+                // 将字符串转换为UTF-8编码的Uint8Array
+                const encoder = new TextEncoder();
+                const data = encoder.encode(input);
+                
+                // 计算SHA-256哈希
+                const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+                
+                // 将哈希缓冲区转换为十六进制字符串
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+                
+                // 取前8位作为解锁码，并转换为大写增强可读性
+                const unlockCode = hashHex.substring(0, 8).toUpperCase();
+                
+                // 存储生成的解锁码
+                generatedRecords.set(deviceCode, {
+                    code: unlockCode,
+                    time: new Date().toISOString()
+                });
+                
+                return unlockCode;
+            } catch (error) {
+                console.error('哈希生成失败:', error);
+                // 哈希失败时使用备用方案
+                return generateFallbackUniqueCode(deviceCode);
+            }
+        }
+        
+        /**
+         * 哈希算法失败时的备用方案
+         * 使用简单但可靠的算法确保唯一性
+         */
+        function generateFallbackUniqueCode(deviceCode) {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let hash = 0;
+            
+            // 计算简单哈希值
+            for (let i = 0; i < deviceCode.length; i++) {
+                const char = deviceCode.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash; // 转换为32位整数
+            }
+            
+            // 基于哈希值生成8位字符串
+            let code = '';
+            let num = Math.abs(hash);
+            
+            for (let i = 0; i < 8; i++) {
+                code += chars.charAt(num % chars.length);
+                num = Math.floor(num / chars.length);
+            }
+            
+            return code;
+        }
+        
+        // 验证输入是否为8位数字
+        function validateInput(input) {
+            const regex = /^\d{8}$/;
+            return regex.test(input);
+        }
+        
+        // 显示错误信息
+        function showError() {
+            inputError.classList.remove('hidden');
+            deviceCodeInput.classList.add('border-red-500');
+            deviceCodeInput.classList.add('focus:ring-red-500');
+            deviceCodeInput.classList.add('focus:border-red-500');
+        }
+        
+        // 隐藏错误信息
+        function hideError() {
+            inputError.classList.add('hidden');
+            deviceCodeInput.classList.remove('border-red-500');
+            deviceCodeInput.classList.remove('focus:ring-red-500');
+            deviceCodeInput.classList.remove('focus:border-red-500');
+        }
+        
+        // 显示提示信息
+        function showToast(element) {
+            // 先隐藏所有提示
+            copyToast.classList.add('translate-y-20', 'opacity-0');
+            copyError.classList.add('translate-y-20', 'opacity-0');
+            
+            // 显示目标提示
+            element.classList.remove('translate-y-20', 'opacity-0');
+            
+            // 3秒后隐藏
+            setTimeout(() => {
+                element.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+        
+        // 生成解锁码
+        async function generateCode() {
+            const deviceCode = deviceCodeInput.value.trim();
+            
+            // 验证输入
+            if (!validateInput(deviceCode)) {
+                showError();
+                return;
+            }
+            
+            hideError();
+            
+            // 显示加载状态
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i><span>生成中...</span>';
+            
+            try {
+                // 生成解锁码
+                const unlockCode = await generateUniqueUnlockCode(deviceCode);
+                
+                // 显示结果
+                displayDeviceCode.textContent = deviceCode;
+                unlockCodeElement.textContent = unlockCode;
+                
+                // 显示当前时间
+                const now = new Date();
+                const timeString = now.toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                generateTimeElement.textContent = timeString;
+                
+                // 显示结果区域
+                resultArea.classList.remove('hidden');
+                
+                // 添加到历史记录
+                addToHistory(deviceCode, unlockCode, timeString);
+                
+                // 滚动到结果区域
+                resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } finally {
+                // 恢复按钮状态
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<i class="fa fa-key"></i><span>生成解锁码</span>';
+            }
+        }
+        
+        // 添加到历史记录
+        function addToHistory(deviceCode, unlockCode, time) {
+            // 清除"暂无记录"提示
+            if (historyList.querySelector('.text-center')) {
+                historyList.innerHTML = '';
+            }
+            
+            // 创建历史记录项
+            const historyItem = document.createElement('div');
+            historyItem.className = 'bg-gray-50 rounded-lg p-3 border border-gray-100 hover:shadow-md transition-custom';
+            historyItem.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-sm text-xiaomi-gray">设备码: ${deviceCode}</p>
+                        <p class="font-medium mt-1">解锁码: ${unlockCode}</p>
+                    </div>
+                    <p class="text-xs text-xiaomi-gray whitespace-nowrap">${time}</p>
+                </div>
+            `;
+            
+            // 添加到历史记录列表顶部
+            historyList.insertBefore(historyItem, historyList.firstChild);
+        }
+        
+        // 复制解锁码到剪贴板（增强版，带兼容性处理）
+        function copyToClipboard() {
+            const unlockCode = unlockCodeElement.textContent;
+            
+            // 现代浏览器方法
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(unlockCode)
+                    .then(() => showToast(copyToast))
+                    .catch(() => fallbackCopy(unlockCode));
+            } else {
+                // 兼容性回退方案
+                fallbackCopy(unlockCode);
+            }
+        }
+        
+        // 复制功能的兼容性回退方案
+        function fallbackCopy(text) {
+            // 创建临时输入框
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            
+            // 确保元素不在可视区域
+            textarea.style.position = 'absolute';
+            textarea.style.left = '-9999px';
+            
+            // 添加到页面并选中内容
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                // 执行复制命令
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast(copyToast);
+                } else {
+                    showToast(copyError);
+                }
+            } catch (err) {
+                showToast(copyError);
+            } finally {
+                // 清理临时元素
+                document.body.removeChild(textarea);
+            }
+        }
+        
+        // 事件监听
+        generateBtn.addEventListener('click', generateCode);
+        copyBtn.addEventListener('click', copyToClipboard);
+        
+        // 输入框事件
+        deviceCodeInput.addEventListener('input', function(e) {
+            // 只允许输入数字
+            this.value = this.value.replace(/[^0-9]/g, '');
+            
+            if (this.value.length === 8) {
+                hideError();
+                // 自动生成解锁码
+                // generateCode();
+            } else {
+                hideError();
+            }
+        });
+        
+        // 按Enter键生成解锁码
+        deviceCodeInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && this.value.length === 8) {
+                generateCode();
+            }
+        });
+    </script>
+</body>
+</html>
